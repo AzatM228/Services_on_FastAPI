@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Управление заявками на услуги</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+            padding: 30px;
+        }
+
+        .sidebar {
+            background: #f8fafc;
+            padding: 25px;
+            border-radius: 15px;
+            border: 2px solid #e2e8f0;
+        }
+
+        .main-content {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #4f46e5;
+            font-weight: 600;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(79, 70, 229, 0.2);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #d97706 0%, #92400e 100%);
+        }
+
+        .filters {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            border: 2px solid #e2e8f0;
+        }
+
+        .filters h3 {
+            color: #4f46e5;
+            margin-bottom: 15px;
+        }
+
+        .filter-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            gap: 15px;
+            align-items: end;
+        }
+
+        .requests-grid {
+            display: grid;
+            gap: 20px;
+        }
+
+        .request-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            border: 2px solid #e2e8f0;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .request-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+            border-color: #4f46e5;
+        }
+
+        .request-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 100%;
+            background: #4f46e5;
+            border-radius: 5px 0 0 5px;
+        }
+
+        .request-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .request-title {
+            font-size: 1.3rem;
+            color: #1e293b;
+            font-weight: 600;
+        }
+
+        .request-status {
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-confirmed {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-completed {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .status-cancelled {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .request-details {
+            margin-bottom: 20px;
+        }
+
+        .request-details p {
+            margin-bottom: 8px;
+            color: #64748b;
+        }
+
+        .request-details strong {
+            color: #334155;
+        }
+
+        .request-actions {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #64748b;
+        }
+
+        .empty-state i {
+            font-size: 48px;
+            margin-bottom: 20px;
+            color: #cbd5e1;
+        }
+
+        .service-type {
+            display: inline-block;
+            background: #e0e7ff;
+            color: #4f46e5;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-top: 5px;
+        }
+
+        .date-badge {
+            background: #f1f5f9;
+            color: #475569;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-form {
+                grid-template-columns: 1fr;
+            }
+
+            .request-actions {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-calendar-check"></i> Управление заявками на услуги</h1>
+            <p>Панель администратора для управления заявками клиентов</p>
+        </div>
+
+        <div class="content">
+            <div class="sidebar">
+                <h2><i class="fas fa-plus-circle"></i> Новая заявка</h2>
+                <form action="/requests/" method="post" class="request-form">
+                    <div class="form-group">
+                        <label for="client_name"><i class="fas fa-user"></i> Имя клиента:</label>
+                        <input type="text" id="client_name" name="client_name" required placeholder="Введите имя клиента">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="service_type"><i class="fas fa-concierge-bell"></i> Тип услуги:</label>
+                        <select id="service_type" name="service_type" required>
+                            <option value="">Выберите услугу</option>
+                            <option value="Маникюр">Маникюр</option>
+                            <option value="Парикмахерская">Парикмахерская</option>
+                            <option value="Укладка плитки">Укладка плитки</option>
+                            <option value="Ремонт техники">Ремонт техники</option>
+                            <option value="Уборка">Уборка</option>
+                            <option value="Репетиторство">Репетиторство</option>
+                            <option value="Другое">Другое</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="description"><i class="fas fa-file-alt"></i> Описание:</label>
+                        <textarea id="description" name="description" rows="3" placeholder="Дополнительная информация..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="scheduled_date"><i class="fas fa-calendar-alt"></i> Дата и время:</label>
+                        <input type="datetime-local" id="scheduled_date" name="scheduled_date" required>
+                    </div>
+
+                    <button type="submit" class="btn">
+                        <i class="fas fa-save"></i> Создать заявку
+                    </button>
+                </form>
+            </div>
+
+            <div class="main-content">
+                <div class="filters">
+                    <h3><i class="fas fa-filter"></i> Фильтры заявок</h3>
+                    <form method="get" class="filter-form">
+                        <div class="form-group">
+                            <label for="filter_date">Дата:</label>
+                            <input type="date" id="filter_date" name="date" value="{{ selected_date or '' }}">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="filter_service">Тип услуги:</label>
+                            <select id="filter_service" name="service_type">
+                                <option value="">Все услуги</option>
+                                {% for type in service_types %}
+                                <option value="{{ type }}" {% if selected_service_type == type %}selected{% endif %}>{{ type }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <button type="submit" class="btn">
+                                <i class="fas fa-search"></i> Применить
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <h3><i class="fas fa-list-alt"></i> Список заявок ({{ service_requests|length }})</h3>
+
+                <div class="requests-grid">
+                    {% if service_requests %}
+                        {% for request in service_requests %}
+                        <div class="request-card">
+                            <div class="request-header">
+                                <div class="request-title">{{ request.client_name }}</div>
+                                <div class="request-status status-{{ request.status }}">
+                                    {% if request.status == "pending" %}Ожидает
+                                    {% elif request.status == "confirmed" %}Подтверждена
+                                    {% elif request.status == "completed" %}Выполнена
+                                    {% else %}Отменена{% endif %}
+                                </div>
+                            </div>
+
+                            <div class="request-details">
+                                <p><strong><i class="fas fa-concierge-bell"></i> Услуга:</strong>
+                                    <span class="service-type">{{ request.service_type }}</span>
+                                </p>
+
+                                {% if request.description %}
+                                <p><strong><i class="fas fa-file-alt"></i> Описание:</strong> {{ request.description }}</p>
+                                {% endif %}
+
+                                <p><strong><i class="fas fa-calendar-alt"></i> Дата:</strong>
+                                    <span class="date-badge">
+                                        <i class="far fa-calendar"></i>
+                                        {{ request.scheduled_date.strftime('%d.%m.%Y %H:%M') }}
+                                    </span>
+                                </p>
+
+                                <p><strong><i class="fas fa-fingerprint"></i> ID заявки:</strong> {{ request.request_id }}</p>
+
+                                <p><strong><i class="far fa-clock"></i> Создана:</strong> {{ request.created_at.strftime('%d.%m.%Y %H:%M') }}</p>
+                            </div>
+
+                            <div class="request-actions">
+                                <form action="/requests/{{ request.request_id }}/reschedule" method="post">
+                                    <div class="form-group">
+                                        <label for="new_date_{{ request.request_id }}"><i class="fas fa-calendar-plus"></i> Новая дата:</label>
+                                        <input type="datetime-local" id="new_date_{{ request.request_id }}" name="new_date" required>
+                                    </div>
+                                    <button type="submit" class="btn btn-warning">
+                                        <i class="fas fa-exchange-alt"></i> Перенести
+                                    </button>
+                                </form>
+
+                                <form action="/requests/{{ request.request_id }}/delete" method="post"
+                                      onsubmit="return confirm('Вы уверены, что хотите удалить эту заявку?')">
+                                    <button type="submit" class="btn btn-danger">
+                                        <i class="fas fa-trash-alt"></i> Удалить
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="empty-state">
+                            <i class="fas fa-inbox"></i>
+                            <h3>Заявок не найдено</h3>
+                            <p>Создайте первую заявку с помощью формы слева</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Установка текущей даты и времени по умолчанию для новой заявки
+        document.addEventListener('DOMContentLoaded', function() {
+            const now = new Date();
+            now.setMinutes(now.getMinutes() + 10 - now.getTimezoneOffset());
+            document.getElementById('scheduled_date').value = now.toISOString().slice(0, 16);
+
+            // Установка даты для фильтра на сегодня
+            if (!document.getElementById('filter_date').value) {
+                document.getElementById('filter_date').value = now.toISOString().slice(0, 10);
+            }
+
+            // Установка даты для переноса заявок (завтра в то же время)
+            const tomorrow = new Date(now);
+            tomorrow.setDate(tomorrow.getDate() + 1);
+
+            document.querySelectorAll('input[name="new_date"]').forEach(input => {
+                input.value = tomorrow.toISOString().slice(0, 16);
+            });
+        });
+    </script>
+</body>
+</html>
